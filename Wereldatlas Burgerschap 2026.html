@@ -1,0 +1,584 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wereldatlas Burgerschap 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: atlasblad — kaart als werkvlak links, "dossierkaart" rechts; daaronder verhaallijnen, register en bronnen */
+:root{
+  --bg:#EDF1F0; --paper:#F8FAF9; --ink:#17232A; --muted:#55666E; --line:#C9D3D1;
+  --ocean:#DCE6E8; --land:#BFCBC6; --border:#F8FAF9; --grat:#C9D7DA;
+  --accent:#0F5E6E;
+  --t-klimaat:#C8471F; --t-migratie:#2463A8; --t-ongelijk:#A87A0C; --t-conflict:#83307F; --t-steden:#21804F;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1619; --paper:#152126; --ink:#E4ECEA; --muted:#9AAAB0; --line:#2B3A40;
+  --ocean:#12232A; --land:#2C3D44; --border:#152126; --grat:#1B3039;
+  --accent:#5FC1D2;
+  --t-klimaat:#F07A50; --t-migratie:#6AA5EC; --t-ongelijk:#E0B440; --t-conflict:#C97BC5; --t-steden:#4FC484;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0E1619; --paper:#152126; --ink:#E4ECEA; --muted:#9AAAB0; --line:#2B3A40;
+  --ocean:#12232A; --land:#2C3D44; --border:#152126; --grat:#1B3039;
+  --accent:#5FC1D2;
+  --t-klimaat:#F07A50; --t-migratie:#6AA5EC; --t-ongelijk:#E0B440; --t-conflict:#C97BC5; --t-steden:#4FC484;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 48px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* kop */
+header{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+header h1{font-size:clamp(2rem,4.6vw,3.6rem);font-weight:800;letter-spacing:-.02em;margin-top:6px}
+header h1 span{color:var(--accent)}
+.lead{max-width:62ch;color:var(--muted);margin:12px 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{background:var(--paper);padding:12px 14px}
+.stat b{display:block;font-family:var(--f-display);font-size:1.45rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:4px}
+@media (max-width:820px){header{grid-template-columns:minmax(0,1fr)}}
+
+/* bediening */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);
+  font:inherit;font-size:14px;font-weight:700;padding:6px 12px 6px 6px;border-radius:999px;cursor:pointer}
+.chip .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--c)}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="false"] .ic{background:var(--muted)}
+.chip:hover{border-color:var(--c, var(--accent))}
+.sep{flex:1}
+.toggle{font:inherit;font-size:14px;display:inline-flex;gap:8px;align-items:center;color:var(--ink);cursor:pointer}
+.toggle input{accent-color:var(--accent);width:18px;height:18px}
+
+/* kaart + paneel */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:var(--ocean);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none}
+#map{display:block;width:100%}
+.mapbox .zoombar{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zbtn{font:inherit;font-weight:700;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.presets{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.pbtn{font-family:var(--f-mono);font-size:12px;padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.maphint{position:absolute;left:12px;top:10px;font-family:var(--f-mono);font-size:11px;color:var(--muted);background:color-mix(in srgb,var(--paper) 80%,transparent);padding:3px 7px;border-radius:5px}
+.land{fill:var(--land);stroke:var(--border);stroke-width:.6;vector-effect:non-scaling-stroke}
+.grat{fill:none;stroke:var(--grat);stroke-width:.5;vector-effect:non-scaling-stroke}
+.sphere{fill:var(--ocean)}
+.marker{cursor:pointer}
+.marker circle.dot{stroke:var(--paper);stroke-width:2}
+.marker.sel circle.dot{stroke:var(--ink);stroke-width:3}
+.marker .halo{fill:none;stroke:var(--c);stroke-width:2;opacity:0}
+.marker.sel .halo{opacity:.55;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{r:12px;opacity:.7}to{r:26px;opacity:0}}
+.leader{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 2}
+.anchor{fill:var(--muted)}
+.dim{opacity:.18}
+.link path{fill:none;stroke-width:2;stroke-linecap:round}
+.link text{font-family:var(--f-mono);font-size:10.5px;fill:var(--ink);paint-order:stroke;stroke:var(--ocean);stroke-width:3.5px;stroke-linejoin:round}
+.endpt circle{fill:var(--paper);stroke:var(--muted);stroke-width:1.5}
+.endpt text{font-family:var(--f-mono);font-size:10.5px;fill:var(--muted);paint-order:stroke;stroke:var(--ocean);stroke-width:3px}
+@media (prefers-reduced-motion: reduce){.marker.sel .halo{animation:none;opacity:.4}}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-130%)}
+
+/* dossierkaart */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel .tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+.panel .tag i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.panel h2{font-size:1.5rem}
+.meta{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.impact{margin:0}
+.q{border-left:4px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 9%,var(--paper));border-radius:0 8px 8px 0}
+.q b{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.rel button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px 3px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.rel button i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.src{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
+.qr{background:#fff;padding:6px;border-radius:6px;width:108px;height:108px}
+.qr img,.qr canvas{width:96px!important;height:96px!important;display:block}
+.src a{font-size:14px;overflow-wrap:anywhere}
+.src small{display:block;color:var(--muted);font-size:12px}
+.howto{color:var(--muted);margin:0}
+.howto li{margin-bottom:4px}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+
+/* verhaallijnen */
+section > h2{font-size:clamp(1.4rem,2.6vw,2rem);margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.stories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1000px){.stories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.stories{grid-template-columns:minmax(0,1fr)}}
+.story{font:inherit;text-align:left;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0}
+.story[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.story h3{font-size:1.1rem}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.chain span{display:inline-flex;align-items:center;gap:4px}
+.chain i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.story p{margin:0;font-size:14.5px}
+.story .cta{font-family:var(--f-mono);font-size:12px;color:var(--accent);margin-top:auto}
+
+/* register */
+.reg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.reg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.reg{grid-template-columns:minmax(0,1fr)}}
+.col h3{font-size:1rem;display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:3px solid var(--c);margin-bottom:6px}
+.col ul{list-style:none;margin:0;padding:0}
+.col button{font:inherit;width:100%;text-align:left;background:none;border:none;color:var(--ink);padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column}
+.col button:hover{background:var(--paper)}
+.col button small{font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+
+/* les + bronnen */
+.les{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.les{grid-template-columns:minmax(0,1fr)}}
+.les div{border-top:2px solid var(--ink);padding-top:10px}
+.les h3{font-size:1.05rem;margin-bottom:4px}
+.les p{margin:0;color:var(--muted);font-size:15px}
+.bronnen{columns:2 340px;column-gap:28px;font-size:13.5px;padding-left:18px;margin:0}
+.bronnen li{break-inside:avoid;margin-bottom:4px;overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Aardrijkskunde × Burgerschap · stand december 2026</div>
+      <h1>Wereldatlas <span>Burgerschap</span> 2026</h1>
+      <p class="lead">Vijf thema's, twintig plekken en de lijnen ertussen. Klik op een stip voor de gebeurtenis, de gevolgen voor mensen en een vraag om in de klas over door te praten. Zet de verbanden aan om te zien hoe een oorlog, een klimaattop of een plein in Rotterdam met de rest van de wereld samenhangt.</p>
+    </div>
+    <div class="stats" aria-label="Kerncijfers">
+      <div class="stat"><b>118,2 mln</b><small>mensen gedwongen op de vlucht (juni 2026, UNHCR)</small></div>
+      <div class="stat"><b>811 mln</b><small>mensen in extreme armoede, minder dan $3 per dag (Wereldbank)</small></div>
+      <div class="stat"><b>33,7 mln</b><small>mensen in Soedan hebben in 2026 humanitaire hulp nodig</small></div>
+      <div class="stat"><b>0</b><small>slotakkoorden op klimaattop COP31 in Antalya (nov 2026)</small></div>
+    </div>
+  </header>
+
+  <div class="controls" id="chips" role="group" aria-label="Thema's filteren"></div>
+
+  <div class="stage">
+    <div class="mapbox" id="mapbox">
+      <svg id="map" role="img" aria-label="Wereldkaart met gebeurtenissen per thema"></svg>
+      <div class="maphint" id="maphint">Scrol of knijp om te zoomen · sleep om te verschuiven</div>
+      <div class="zoombar">
+        <button class="zbtn" id="zin" aria-label="Inzoomen">+</button>
+        <button class="zbtn" id="zout" aria-label="Uitzoomen">−</button>
+        <button class="zbtn" id="zreset" aria-label="Hele wereld tonen">⟲</button>
+      </div>
+      <div class="presets">
+        <button class="pbtn" data-zoom="35,32,4">Midden-Oosten</button>
+        <button class="pbtn" data-zoom="25,8,3">Afrika</button>
+        <button class="pbtn" data-zoom="10,48,4">Europa</button>
+        <button class="pbtn" data-zoom="150,-15,2.6">Oceanië</button>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <section aria-labelledby="h-stories">
+    <h2 id="h-stories">Verhaallijnen: van lokaal naar mondiaal</h2>
+    <p class="sub">Elke verhaallijn licht een keten op de kaart op. Zo zie je hoe een gebeurtenis op de ene plek gevolgen heeft op een plek ver weg. Klik nog een keer om de keten uit te zetten.</p>
+    <div class="stories" id="stories"></div>
+  </section>
+
+  <section aria-labelledby="h-reg">
+    <h2 id="h-reg">Alle gebeurtenissen</h2>
+    <p class="sub">Handig op een telefoon of als je liever leest dan klikt op de kaart.</p>
+    <div class="reg" id="reg"></div>
+  </section>
+
+  <section aria-labelledby="h-les">
+    <h2 id="h-les">Zo gebruik je de atlas in de les</h2>
+    <div class="les">
+      <div><h3>Expertgroepen</h3><p>Verdeel de klas over de vijf thema's. Elke groep kiest één plek, legt de impact uit en zoekt via de QR-code het nieuwsbericht erbij.</p></div>
+      <div><h3>Ketting maken</h3><p>Laat leerlingen een eigen verband tussen twee stippen bedenken en onderbouwen: wat is oorzaak, wat is gevolg, en wie heeft er invloed op?</p></div>
+      <div><h3>Perspectief wisselen</h3><p>Bespreek de vraag bij een gebeurtenis vanuit drie rollen: een bewoner, een overheid en een hulporganisatie. Waar botsen hun belangen?</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-bron">
+    <h2 id="h-bron">Bronnen</h2>
+    <p class="sub">Cijfers zijn de meest recente die beschikbaar waren op 8 december 2026. Ze veranderen snel; check het nieuws voor de actuele stand.</p>
+    <ol class="bronnen" id="bronnen"></ol>
+  </section>
+  <footer>Kaartgegevens: Natural Earth via Datamaps. Gemaakt voor het vak Vakdidactiek aardrijkskunde.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datamaps@0.5.9/dist/datamaps.world.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+const THEMES = {
+  klimaat:  {n:"Klimaat & natuurrampen", c:"--t-klimaat",  icon:'<path d="M8 2.5C8 2.5 3.5 7.5 3.5 10.5a4.5 4.5 0 0 0 9 0C12.5 7.5 8 2.5 8 2.5Z" fill="#fff"/>'},
+  migratie: {n:"Migratie & vluchtelingen", c:"--t-migratie", icon:'<path d="M2.5 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'},
+  ongelijk: {n:"Ongelijkheid & armoede", c:"--t-ongelijk", icon:'<rect x="2.5" y="10" width="3" height="3.5" fill="#fff"/><rect x="6.5" y="7" width="3" height="6.5" fill="#fff"/><rect x="10.5" y="2.5" width="3" height="11" fill="#fff"/>'},
+  conflict: {n:"Conflicten & mensenrechten", c:"--t-conflict", icon:'<path d="M8 2 13 4v4c0 3-2.4 5-5 6-2.6-1-5-3-5-6V4Z" fill="#fff"/>'},
+  steden:   {n:"Duurzame steden & initiatieven", c:"--t-steden", icon:'<path d="M3 14V7h4v7M9 14V3h4v11" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'}
+};
+
+const S = { // bronnen
+  euronews:{t:"Euronews – Europe is burning (28 juli 2026)",u:"https://www.euronews.com/my-europe/2026/07/28/europe-is-burning-how-bad-could-this-wildfire-crisis-get"},
+  nation:{t:"The Nation – Western Europe's record heat (14 aug 2026)",u:"https://www.nationthailand.com/news/world/40069787"},
+  cnn:{t:"CNN/KTVZ – Worst spring drought on record grips US (23 apr 2026)",u:"https://ktvz.com/cnn-weather-environment/2026/04/23/worst-spring-drought-on-record-grips-us-fueling-wildfires-and-water-worries/"},
+  kalm:{t:"bdnews24/Reuters – Typhoon Fung-wong na Kalmaegi",u:"https://bdnews24.com/world/07cfa70aab5e"},
+  carbon:{t:"Carbon Brief – COP31: key outcomes in Antalya (23 nov 2026)",u:"https://www.carbonbrief.org/cop31-key-outcomes-agreed-at-the-un-climate-talks-in-"},
+  enb:{t:"IISD ENB – Summary Antalya Climate Change Conference",u:"https://enb.iisd.org/antalya-un-climate-change-conference-cop31-summary"},
+  unhcr:{t:"UNHCR – Mid-Year Trends 2026",u:"https://www.unhcr.org/europe/mid-year-trends"},
+  unhcrfig:{t:"UNHCR – Figures at a glance (nov 2026)",u:"https://www.unhcr.org/node/5388"},
+  unhcrcr:{t:"UNHCR – Forced displacement crises 2025",u:"https://www.unhcr.org/refugee-statistics/insights/explainers/forced-displacement-crises.html"},
+  sbs:{t:"SBS News – First Tuvaluans arrive in Australia",u:"https://www.sbs.com.au/news/article/first-tuvaluans-arrive-in-australia-under-the-new-falepili-treaty/fzy0g06j7"},
+  wb:{t:"Wereldbank – More and better jobs key to poverty reduction (26 okt 2026)",u:"https://www.worldbank.org/en/news/press-release/2026/10/26/more-and-better-jobs-key-to-putting-poverty-reduction-back-on-track"},
+  wbblog:{t:"Wereldbank – September 2026 Global Poverty Update",u:"https://blogs.worldbank.org/en/opendata/september-2026-global-poverty-update-from-the-world-bank--one-in"},
+  ecdc:{t:"ECDC – Ebola disease: multi-country outbreak 2026",u:"https://ecdc.europa.eu/en/ebola-virus-disease-outbreak-democratic-republic-congo-and-uganda"},
+  sudan:{t:"OCHA/ReliefWeb – Sudan Humanitarian Needs and Response Plan 2026",u:"https://reliefweb.int/report/sudan/sudan-humanitarian-needs-and-response-plan-2026-summary"},
+  iran:{t:"Politis – Lebanon ceasefire takes effect (apr 2026)",u:"https://en.politis.com.cy/globe/998904/lebanon-ceasefire-takes-effect-as-trump-presses-for-iran-deal"},
+  gaza:{t:"OCHA – Humanitarian Situation Report Gaza (18 nov 2026)",u:"https://www.ochaopt.org/content/humanitarian-situation-report-18-november-2026"},
+  ukr:{t:"CP24/AP – Russian air attacks hit Ukrainian energy sites (30 nov 2026)",u:"https://www.cp24.com/news/world/2026/11/30/russian-air-attacks-hit-ukrainian-energy-sites-in-6-regions-as-winter-looms"},
+  ukr2:{t:"IBTimes – Russia intensifies strikes on energy (VN-rapport, ACLED)",u:"https://www.ibtimes.com/russia-intensifies-strikes-ukraine-energy-infrastructure-3809567"},
+  rdam:{t:"Klimaatadaptatie Nederland – Rotterdamse waterpleinen",u:"https://klimaatadaptatienederland.nl/@295777/rotterdamse-waterpleinen-regenwater-maakt-buiten"},
+  cph:{t:"Yale e360 – Copenhagen sponge cities",u:"https://e360.yale.edu/features/copenhagen-sponge-cities"},
+  med:{t:"WEF – Medellín plants green corridors to beat rising heat",u:"https://www.weforum.org/stories/2021/08/colombias-medellin-plants-green-corridors-to-beat-rising-heat/"},
+  fre:{t:"Wereldbank blog – #FreetownTheTreeTown",u:"https://blogs.worldbank.org/en/sustainablecities/freetownthetreetown-campaign-using-digital-tools-encourage-tree-cultivation"},
+  tcap:{t:"PreventionWeb – Falepili Union en Tuvalu Coastal Adaptation Project",u:"https://www.preventionweb.net/quick/103822"}
+};
+
+const EV = [
+  {id:"k1",th:"klimaat",name:"Hitte en bosbranden in Zuid-Europa",place:"Spanje, Frankrijk, Griekenland",ll:[-4.3,40.6],date:"zomer 2026",
+   txt:"West-Europa had de warmste juni en juli ooit gemeten. Branden in Spanje, Frankrijk en Griekenland dwongen meer dan 300.000 mensen hun huis uit; in Griekenland kwamen drie brandweerlieden om.",
+   q:"Wie moet de schade van een bosbrand betalen: de eigenaar, de verzekeraar of de overheid?",src:["euronews","nation"]},
+  {id:"k2",th:"klimaat",name:"Recorddroogte in de Verenigde Staten",place:"Georgia en Florida, VS",ll:[-82.4,31.2],date:"voorjaar 2026",
+   txt:"Het droogste voorjaar in de Amerikaanse meetgeschiedenis: bijna twee derde van het land kampte met droogte. In Georgia en Florida verbrandden recordaantallen hectares bos rond dorpen en boerderijen.",
+   q:"Moet water bij droogte eerst naar boeren, natuur of huishoudens?",src:["cnn"]},
+  {id:"k3",th:"klimaat",name:"Tyfoons boven de Filipijnen",place:"Cebu, Filipijnen",ll:[123.9,10.3],date:"november 2025",
+   txt:"Tyfoon Kalmaegi veroorzaakte plotselinge overstromingen in de dichtbebouwde steden van Cebu, met meer dan 200 doden. Een week later moesten 1,4 miljoen mensen evacueren voor supertyfoon Fung-wong.",
+   q:"Waarom is een overstroming in een volle stad vaak dodelijker dan op het platteland?",src:["kalm"]},
+  {id:"k4",th:"klimaat",name:"Klimaattop COP31 zonder slotakkoord",place:"Antalya, Turkije",ll:[30.7,36.9],date:"9–22 november 2026",off:[-12,-14],
+   txt:"Na twee dagen verlenging ging de top uiteen zonder het 'Antalya-pact': landen werden het niet eens over het afbouwen van fossiele brandstoffen en over klimaatgeld. Er kwamen wel deelafspraken over aanpassing aan klimaatverandering en een eerlijke overgang.",
+   q:"Is géén akkoord beter dan een zwak akkoord? Bedenk argumenten voor beide kanten.",src:["carbon","enb"]},
+
+  {id:"m1",th:"migratie",name:"Vlucht uit Darfur",place:"Darfur, Soedan → Tsjaad",ll:[25.35,13.63],date:"2026",off:[-11,2],
+   txt:"Soedan is de grootste ontheemdingscrisis ter wereld: half 2026 waren 12,6 miljoen Soedanezen op de vlucht, in eigen land of over de grens. Veel gezinnen in Tsjaad en Zuid-Soedan verloren huis, bezit en inkomen.",
+   q:"Moeten buurlanden die veel vluchtelingen opvangen meer steun krijgen van rijke landen?",src:["unhcr"]},
+  {id:"m2",th:"migratie",name:"Omgekeerde vlucht: Libanon naar Syrië",place:"Libanon en Syrië",ll:[35.5,33.89],date:"februari–september 2026",off:[16,-6],
+   txt:"Door de oorlog die in maart 2026 in Libanon losbrak, raakten daar rond een miljoen mensen ontheemd. 325.400 Libanezen vluchtten naar Syrië, terwijl in dezelfde periode 362.100 Syriërs juist terugkeerden naar huis.",
+   q:"Wat zegt het dat mensen nu vluchten naar het land waar eerst vluchtelingen vandaan kwamen?",src:["unhcr"]},
+  {id:"m3",th:"migratie",name:"Klimaatvisum voor Tuvalu",place:"Funafuti, Tuvalu → Australië",ll:[179.2,-8.52],date:"sinds januari 2026",off:[-12,0],fixed:true,
+   txt:"Tuvalu, met zo'n 11.000 inwoners, ligt nauwelijks boven zeeniveau. Via het Falepili-verdrag mogen elk jaar 280 Tuvaluanen permanent naar Australië; de eersten kwamen begin 2026 aan en ruim 8.700 mensen schreven zich in.",
+   q:"Is migratie een oplossing voor klimaatverandering, of een teken dat de aanpak tekortschiet?",src:["sbs"]},
+  {id:"m4",th:"migratie",name:"Rohingya in Cox's Bazar",place:"Bangladesh (vanuit Myanmar)",ll:[92.15,21.2],date:"stand eind 2025",
+   txt:"Bijna 1,2 miljoen Rohingya-vluchtelingen uit Myanmar wonen in kampen in Bangladesh, veel van hen zonder nationaliteit. In Myanmar zelf zijn door het gewapende conflict 3,6 miljoen mensen ontheemd.",
+   q:"Wat betekent het als geen enkel land je als burger erkent, bijvoorbeeld voor onderwijs en werk?",src:["unhcrcr"]},
+
+  {id:"o1",th:"ongelijk",name:"Armoede blijft hangen",place:"Afrika bezuiden de Sahara",ll:[20.9,6.6],date:"Wereldbank, oktober 2026",
+   txt:"Wereldwijd leven zo'n 811 miljoen mensen van minder dan $3 per dag, en sinds 2019 is daar weinig aan veranderd. Twee derde van hen woont in Afrika bezuiden de Sahara, waar 16% van de wereldbevolking leeft.",
+   q:"De Wereldbank noemt 'meer en betere banen' de sleutel. Wat is volgens jou nog meer nodig?",src:["wb","wbblog"]},
+  {id:"o2",th:"ongelijk",name:"Extreme armoede stijgt weer",place:"Afghanistan en Pakistan",ll:[69.2,34.5],date:"september 2026",
+   txt:"Volgens de Wereldbank neemt extreme armoede alleen nog toe in de regio Midden-Oosten, Noord-Afrika, Afghanistan en Pakistan. Conflict, hoge prijzen en grote aantallen terugkerende vluchtelingen zetten huishoudens daar extra onder druk.",
+   q:"Hoe kan een oorlog in een buurland armoede in jouw land vergroten?",src:["wbblog","unhcrfig"]},
+  {id:"o3",th:"ongelijk",name:"Grootste ebola-uitbraak in Congo",place:"Ituri, DR Congo",ll:[30.25,1.56],date:"sinds mei 2026",
+   txt:"Tot 25 november waren er 12.021 bevestigde gevallen en 5.904 doden. Toen de uitbraak begon was er voor deze variant (Bundibugyo) geen goedgekeurd vaccin, en in een regio met geweld en weinig zorg is opsporen en behandelen extra moeilijk.",
+   q:"Waarom treft een epidemie arme regio's harder dan rijke?",src:["ecdc"]},
+
+  {id:"c1",th:"conflict",name:"Oorlog in Soedan",place:"Kordofan, Soedan",ll:[30.22,13.18],date:"sinds april 2023",off:[11,2],
+   txt:"De oorlog tussen het leger en de RSF-milities duurt al meer dan 1.000 dagen. In 2026 hebben 33,7 miljoen mensen hulp nodig, het hoogste aantal ter wereld; de VN waarschuwt voor hongersnood en seksueel geweld tegen vrouwen en meisjes.",
+   q:"Waarom krijgt de oorlog in Soedan minder aandacht in het nieuws dan andere oorlogen?",src:["sudan"]},
+  {id:"c2",th:"conflict",name:"Iran-oorlog en de Straat van Hormuz",place:"Iran",ll:[51.4,35.7],date:"vanaf 28 februari 2026",
+   txt:"De VS en Israël vielen Iran aan; Iran sloot daarop de Straat van Hormuz, waardoor de olieprijs omhoogschoot. Eind maart waren 3,2 miljoen Iraniërs tijdelijk ontheemd; in juni volgde een voorlopig akkoord om de oorlog te beëindigen.",
+   q:"Hoe kan een oorlog ver weg jouw energierekening of boodschappen duurder maken?",src:["iran","unhcrfig"]},
+  {id:"c3",th:"conflict",name:"Winter in Gaza",place:"Gazastrook",ll:[34.38,31.42],date:"november 2026",off:[-8,16],
+   txt:"Aanvallen gaan door en hulp komt beperkt binnen. De eerste winterregens troffen ruim 226.000 mensen en beschadigden meer dan 40.000 noodonderkomens; zo'n 90% van de bevolking loopt risico op acute voedselonzekerheid.",
+   q:"Welke rechten van kinderen komen in een oorlogsgebied het eerst onder druk?",src:["gaza"]},
+  {id:"c4",th:"conflict",name:"Aanvallen op stroom en warmte",place:"Oekraïne",ll:[30.52,50.45],date:"november 2026",
+   txt:"Rusland valt bijna elke nacht de energievoorziening aan, in één week 79 keer. Een VN-onderzoekscommissie noemde zulke aanvallen in oktober oorlogsmisdaden; in 2026 kwamen ruim 2.700 burgers om.",
+   q:"Waarom is stroom in de winter een mensenrechtenkwestie?",src:["ukr","ukr2"]},
+
+  {id:"s1",th:"steden",name:"Waterpleinen in Rotterdam",place:"Rotterdam, Nederland",ll:[4.48,51.92],date:"sinds 2013",
+   txt:"Het Benthemplein is een sport- en speelplek die bij hevige regen tijdelijk water opvangt, zodat straten en kelders droog blijven. Zo wordt een maatregel tegen wateroverlast ook een ontmoetingsplek voor de buurt.",
+   q:"Welke plek in jouw buurt zou dubbel gebruikt kunnen worden tegen hitte of water?",src:["rdam"]},
+  {id:"s2",th:"steden",name:"Kopenhagen als sponsstad",place:"Kopenhagen, Denemarken",ll:[12.57,55.68],date:"sinds 2012",
+   txt:"Na een zware wolkbreuk in 2011 bouwt de stad parken en straten om zodat ze regenwater opvangen en afvoeren. Samen met het grote aandeel fietsers maakt dat Kopenhagen een voorbeeld voor steden wereldwijd.",
+   q:"Moet een stad eerst investeren in het voorkomen van schade of in het herstellen ervan?",src:["cph"]},
+  {id:"s3",th:"steden",name:"Groene corridors in Medellín",place:"Medellín, Colombia",ll:[-75.57,6.25],date:"sinds 2016",
+   txt:"Medellín plantte bomen en planten langs wegen en beken om de hitte in de stad te temperen, met merkbaar lagere temperaturen tot gevolg. Bewoners uit armere wijken werden opgeleid om het groen te onderhouden.",
+   q:"Wie heeft het meest last van hitte in een stad, en waarom?",src:["med"]},
+  {id:"s4",th:"steden",name:"Freetown the Treetown",place:"Freetown, Sierra Leone",ll:[-13.23,8.48],date:"sinds 2020",
+   txt:"De stad wil een miljoen bomen planten tegen overstromingen, aardverschuivingen en hitte. Inwoners volgen 'hun' boom met een app en worden betaald als hij blijft groeien.",
+   q:"Werkt betalen voor zorg voor de natuur beter dan vrijwilligers vragen?",src:["fre"]},
+  {id:"s5",th:"steden",name:"Kustbescherming op Tuvalu",place:"Funafuti, Tuvalu",ll:[179.2,-8.52],date:"lopend project",off:[12,0],fixed:true,
+   txt:"Met het Tuvalu Coastal Adaptation Project wordt nieuw, hoger land aangelegd zodat bewoners kunnen blijven wonen. Voor veel Tuvaluanen is migratie een keuze en geen vlucht: ze willen ook terug kunnen.",
+   q:"Moet je investeren om een eiland bewoonbaar te houden als de zee blijft stijgen?",src:["tcap"]}
+];
+const byId = Object.fromEntries(EV.map(e=>[e.id,e]));
+
+const PTS = { // eindpunten van pijlen die geen gebeurtenis zijn
+  tsjaad:{n:"Tsjaad",ll:[19.0,13.5]}, melb:{n:"Australië",ll:[145.0,-37.8]}, myan:{n:"Myanmar",ll:[96.0,20.0]},
+  kenia:{n:"Kenia",ll:[36.8,-1.3]}, nigeria:{n:"Nigeria",ll:[3.4,6.5]}, syrie:{n:"Syrië",ll:[38.3,35.0]}
+};
+
+const LINKS = [
+  {id:"L1",a:"c1",b:"m1",l:"geweld → vlucht",th:"conflict"},
+  {id:"L2",a:"m1",b:"tsjaad",l:"opvang in buurland",th:"migratie"},
+  {id:"L3",a:"c2",b:"m2",l:"oorlog breidt uit",th:"conflict"},
+  {id:"L3b",a:"m2",b:"syrie",l:"325.400 vluchten",th:"migratie"},
+  {id:"L4",a:"c2",b:"o2",l:"hogere olieprijs",th:"ongelijk"},
+  {id:"L5",a:"m3",b:"melb",l:"280 visa per jaar",th:"migratie"},
+  {id:"L6",a:"k4",b:"m3",l:"geen akkoord fossiel → zee stijgt",th:"klimaat"},
+  {id:"L7",a:"k1",b:"k4",l:"extreem weer",th:"klimaat"},
+  {id:"L8",a:"k2",b:"k4",l:"VS uit Parijs-akkoord",th:"klimaat"},
+  {id:"L9",a:"o3",b:"kenia",l:"geval in okt 2026",th:"ongelijk"},
+  {id:"L10",a:"o3",b:"nigeria",l:"geval in okt 2026",th:"ongelijk"},
+  {id:"L11",a:"myan",b:"m4",l:"vlucht over de grens",th:"migratie"},
+  {id:"L12",a:"s2",b:"k4",l:"lokaal voorbeeld",th:"steden"},
+  {id:"L13",a:"s4",b:"k4",l:"lokale actie",th:"steden"},
+  {id:"L14",a:"s3",b:"o1",l:"groen + werk",th:"steden"},
+  {id:"L15",a:"s5",b:"m3",l:"blijven of gaan?",th:"steden"},
+  {id:"L16",a:"c1",b:"o1",l:"oorlog verdiept armoede",th:"conflict"}
+];
+
+const STORIES = [
+  {id:"A",n:"Olie, oorlog en armoede",ev:["c2","m2","o2"],ln:["L3","L3b","L4"],
+   p:"Een oorlog in Iran sluit een zeestraat waar een groot deel van de wereldolie doorheen gaat. De olieprijs stijgt, en daarmee transport en voedsel. Arme huishoudens geven het grootste deel van hun geld uit aan eten en brandstof en voelen dat het eerst."},
+  {id:"B",n:"Uitstoot en zeespiegel",ev:["k1","k2","k4","m3","s5"],ln:["L5","L6","L7","L8","L15"],
+   p:"Hitte, droogte en branden in rijke landen laten zien dat klimaatverandering overal toeslaat. Toch lukte op COP31 geen akkoord over fossiele brandstoffen. Voor Tuvalu betekent dat een keuze tussen dijken bouwen en vertrekken."},
+  {id:"C",n:"Oorlog, vlucht en ziekte",ev:["c1","m1","o1","o3","m4"],ln:["L1","L2","L9","L10","L11","L16"],
+   p:"Geweld drijft miljoenen mensen naar buurlanden die zelf arm zijn. Waar zorg en veiligheid ontbreken, verspreidt een ziekte als ebola zich makkelijker, en via reizigers kan zij andere landen bereiken."},
+  {id:"D",n:"Lokaal doen, mondiaal effect",ev:["s1","s2","s3","s4","s5","k4"],ln:["L12","L13","L14","L15"],
+   p:"Steden wachten niet op wereldakkoorden. Een plein dat water opvangt, een boom die je met een app volgt, groen langs een drukke weg: kleine ingrepen die elders worden nagedaan. Zo tellen lokale keuzes mondiaal op."}
+];
+
+/* ---------- state ---------- */
+const active = new Set(Object.keys(THEMES));
+let showLinks = true, selId = null, story = null;
+try{ const s = localStorage.getItem("atlas-links"); if(s!==null) showLinks = s==="1"; }catch(e){}
+
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tc = th => `var(${THEMES[th].c})`;
+
+/* ---------- chips ---------- */
+const chips = document.getElementById("chips");
+Object.entries(THEMES).forEach(([k,t])=>{
+  const b = document.createElement("button");
+  b.className="chip"; b.style.setProperty("--c",tc(k)); b.setAttribute("aria-pressed","true"); b.id="chip-"+k;
+  b.innerHTML=`<span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${t.icon}</svg></span>${t.n}`;
+  b.onclick=()=>{ active.has(k)?active.delete(k):active.add(k); b.setAttribute("aria-pressed",active.has(k)); render(); };
+  chips.appendChild(b);
+});
+const sp=document.createElement("span"); sp.className="sep"; chips.appendChild(sp);
+const tl=document.createElement("label"); tl.className="toggle";
+tl.innerHTML=`<input type="checkbox" id="links-toggle" ${showLinks?"checked":""}> Verbanden tonen`;
+chips.appendChild(tl);
+tl.querySelector("input").onchange=e=>{showLinks=e.target.checked; try{localStorage.setItem("atlas-links",showLinks?"1":"0")}catch(_){} render();};
+
+/* ---------- kaart ---------- */
+const box = document.getElementById("mapbox"), svgEl = document.getElementById("map"), tip=document.getElementById("tip");
+const hasD3 = typeof d3!=="undefined";
+let W=900,H=470,proj,path,zoomT = hasD3? d3.zoomIdentity : {k:1,x:0,y:0,apply:p=>p};
+let land=null;
+if(hasD3 && typeof topojson!=="undefined" && window.Datamap && Datamap.prototype.worldTopo){
+  try{ const topo=Datamap.prototype.worldTopo; const key=Object.keys(topo.objects)[0];
+    land = topojson.feature(topo, topo.objects[key]).features.filter(f=>f.id!=="ATA"); }catch(e){ land=null; }
+}
+let svg,gLand,gLinks,gMarks,zoom;
+if(hasD3){
+  svg=d3.select(svgEl);
+  const defs=svg.append("defs");
+  Object.keys(THEMES).forEach(k=>{
+    defs.append("marker").attr("id","ah-"+k).attr("viewBox","0 0 10 10").attr("refX",8).attr("refY",5)
+      .attr("markerWidth",7).attr("markerHeight",7).attr("orient","auto-start-reverse")
+      .append("path").attr("d","M0 0 10 5 0 10z").style("fill",tc(k));
+  });
+  gLand=svg.append("g"); gLinks=svg.append("g"); gMarks=svg.append("g");
+  zoom=d3.zoom().scaleExtent([1,9]).on("zoom",ev=>{zoomT=ev.transform; gLand.attr("transform",zoomT); place();});
+  svg.call(zoom);
+}
+
+function size(){
+  W = box.clientWidth; H = Math.round(W * (W<600?0.62:0.5));
+  svgEl.setAttribute("viewBox",`0 0 ${W} ${H}`); svgEl.setAttribute("height",H);
+  if(!hasD3) return;
+  proj=d3.geoNaturalEarth1().fitExtent([[6,6],[W-6,H-6]],{type:"Sphere"});
+  path=d3.geoPath(proj);
+  gLand.selectAll("*").remove();
+  gLand.append("path").attr("class","sphere").attr("d",path({type:"Sphere"}));
+  gLand.append("path").attr("class","grat").attr("d",path(d3.geoGraticule10()));
+  if(land) gLand.selectAll("path.land").data(land).join("path").attr("class","land").attr("d",path);
+  zoom.translateExtent([[0,0],[W,H]]).extent([[0,0],[W,H]]);
+  gLand.attr("transform",zoomT);
+  render();
+}
+
+const R = ()=> Math.max(7,Math.min(11,W/85));
+function xy(ll){ return zoomT.apply(proj(ll)); }
+function posOf(e){
+  const p=xy(e.ll); if(!e.off) return {p,a:p,lead:false};
+  const f = e.fixed?1:Math.max(0,1-(zoomT.k-1)/2.5);
+  const s = R()/11;
+  return {p:[p[0]+e.off[0]*f*s,p[1]+e.off[1]*f*s],a:p,lead:f>0.05};
+}
+function endXY(id){ if(byId[id]) return posOf(byId[id]).p; return xy(PTS[id].ll); }
+function visible(e){ return active.has(e.th); }
+
+function render(){
+  if(!hasD3) return;
+  const r=R();
+  const ev = EV.filter(visible);
+  const sel = gMarks.selectAll("g.marker").data(ev,d=>d.id);
+  sel.exit().remove();
+  const en = sel.enter().append("g").attr("class","marker").attr("tabindex",0).attr("role","button")
+    .attr("aria-label",d=>`${d.name}, ${d.place}`)
+    .on("click",(e,d)=>select(d.id))
+    .on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();select(d.id);} })
+    .on("pointerenter",(e,d)=>{tip.textContent=d.name;tip.hidden=false;})
+    .on("pointerleave",()=>tip.hidden=true);
+  en.append("line").attr("class","leader");
+  en.append("circle").attr("class","anchor").attr("r",2.2);
+  en.append("g").attr("class","body");
+  const all = en.merge(sel);
+  all.each(function(d){
+    const g=d3.select(this).select("g.body"); g.selectAll("*").remove();
+    g.style("--c",tc(d.th));
+    g.append("circle").attr("class","halo").attr("r",r+2).style("stroke",tc(d.th));
+    g.append("circle").attr("class","dot").attr("r",r).style("fill",tc(d.th));
+    g.append("g").attr("transform",`translate(${-r*0.68},${-r*0.68}) scale(${r*1.36/16})`).html(THEMES[d.th].icon);
+  });
+  // links
+  const lk = showLinks ? LINKS.filter(L=>{
+    const ok = id => byId[id]? visible(byId[id]) : true;
+    return ok(L.a)&&ok(L.b);
+  }) : (story? LINKS.filter(L=>story.ln.includes(L.id)) : []);
+  const ls = gLinks.selectAll("g.link").data(lk,d=>d.id);
+  ls.exit().remove();
+  const le = ls.enter().append("g").attr("class","link");
+  le.append("path"); le.append("text");
+  le.merge(ls).each(function(d){
+    d3.select(this).select("path").style("stroke",tc(d.th)).attr("marker-end",`url(#ah-${d.th})`);
+    d3.select(this).select("text").text(d.l);
+  });
+  const ends = new Set(); lk.forEach(L=>{[L.a,L.b].forEach(x=>{ if(PTS[x]) ends.add(x); });});
+  const es = gLinks.selectAll("g.endpt").data([...ends],d=>d); es.exit().remove();
+  const ee = es.enter().append("g").attr("class","endpt"); ee.append("circle").attr("r",4); ee.append("text").attr("dy",-8).attr("text-anchor","middle").text(d=>PTS[d].n);
+  place(); applyDim();
+}
+
+function place(){
+  if(!hasD3) return;
+  const r=R();
+  gMarks.selectAll("g.marker").each(function(d){
+    const {p,a,lead}=posOf(d); const g=d3.select(this);
+    g.select("g.body").attr("transform",`translate(${p[0]},${p[1]})`);
+    g.select("line.leader").attr("x1",a[0]).attr("y1",a[1]).attr("x2",p[0]).attr("y2",p[1]).attr("opacity",lead?1:0);
+    g.select("circle.anchor").attr("cx",a[0]).attr("cy",a[1]).attr("opacity",lead?1:0);
+  });
+  gLinks.selectAll("g.link").each(function(d){
+    let A=endXY(d.a), B=endXY(d.b);
+    const dx=B[0]-A[0], dy=B[1]-A[1], L=Math.hypot(dx,dy)||1;
+    const ua=byId[d.a]? r+3:5, ub=byId[d.b]? r+5:6;
+    A=[A[0]+dx/L*ua,A[1]+dy/L*ua]; B=[B[0]-dx/L*ub,B[1]-dy/L*ub];
+    const bend=Math.min(60,L*0.22);
+    const C=[(A[0]+B[0])/2 - dy/L*bend,(A[1]+B[1])/2 + dx/L*bend];
+    const g=d3.select(this);
+    g.select("path").attr("d",`M${A[0]},${A[1]} Q${C[0]},${C[1]} ${B[0]},${B[1]}`);
+    const M=[0.25*A[0]+0.5*C[0]+0.25*B[0],0.25*A[1]+0.5*C[1]+0.25*B[1]];
+    g.select("text").attr("x",M[0]).attr("y",M[1]).attr("text-anchor","middle").attr("dy",-4)
+      .attr("display", (L>70 || zoomT.k>2.2) && W>520 ? null : "none");
+  });
+  gLinks.selectAll("g.endpt").attr("transform",d=>{const p=xy(PTS[d].ll);return `translate(${p[0]},${p[1]})`});
+  if(!tip.hidden && selTipFollow){}
+}
+let selTipFollow=false;
+box.addEventListener("pointermove",e=>{ const b=box.getBoundingClientRect(); tip.style.left=(e.clientX-b.left)+"px"; tip.style.top=(e.clientY-b.top)+"px"; });
+
+function applyDim(){
+  if(!hasD3) return;
+  gMarks.selectAll("g.marker").classed("sel",d=>d.id===selId).classed("dim",d=>story? !story.ev.includes(d.id):false);
+  gLinks.selectAll("g.link").classed("dim",d=>story? !story.ln.includes(d.id):false);
+  gLinks.selectAll("g.endpt").classed("dim",d=>story? !LINKS.some(L=>story.ln.includes(L.id)&&(L.a===d||L.b===d)):false);
+}
+
+/* ---------- paneel ---------- */
+const panel=document.getElementById("panel");
+function legendHTML(){
+  return `<div class="legend">${Object.entries(THEMES).map(([k,t])=>`<div><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" style="fill:${tc(k)}"/><g transform="translate(3,3)">${t.icon}</g></svg>${t.n}</div>`).join("")}
+  <div><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 10 Q11 0 20 8" fill="none" style="stroke:var(--muted)" stroke-width="2"/></svg>Pijl: oorzaak → gevolg of beweging</div></div>`;
+}
+function intro(){
+  panel.style.removeProperty("--c");
+  panel.innerHTML=`<div class="eyebrow">Dossierkaart</div><h2>Kies een plek op de kaart</h2>
+  <ol class="howto"><li>Klik op een gekleurde stip voor de gebeurtenis en de gevolgen voor mensen.</li><li>Scan de QR-code om het bronartikel op je telefoon te openen.</li><li>Gebruik de knoppen in de balk om thema's aan of uit te zetten.</li></ol>${legendHTML()}`;
+}
+function select(id, scroll){
+  const e=byId[id]; if(!e) return; selId=id; applyDim();
+  const rel = LINKS.filter(L=>L.a===id||L.b===id).map(L=>L.a===id?L.b:L.a).filter(x=>byId[x]);
+  const src = e.src.map(k=>S[k]);
+  panel.style.setProperty("--c",tc(e.th));
+  panel.innerHTML=`<span class="tag"><i></i>${THEMES[e.th].n}</span>
+    <h2>${e.name}</h2>
+    <div class="meta"><span>${e.place}</span><span>${e.date}</span></div>
+    <p class="impact">${e.txt}</p>
+    <div class="q"><b>Burgerschapsvraag</b>${e.q}</div>
+    ${rel.length?`<div><div class="eyebrow" style="margin-bottom:6px">Verbonden met</div><div class="rel">${rel.map(r=>`<button data-go="${r}" style="--c:${tc(byId[r].th)}"><i></i>${byId[r].name}</button>`).join("")}</div></div>`:""}
+    <div class="src"><div class="qr" id="qr" aria-label="QR-code naar de bron"></div><div><small>Scan of open de bron</small><a href="${src[0].u}" target="_blank" rel="noopener">${src[0].t}</a>${src[1]?`<small style="margin-top:6px">Ook: <a href="${src[1].u}" target="_blank" rel="noopener">${src[1].t}</a></small>`:""}</div></div>`;
+  const q=document.getElementById("qr");
+  if(typeof QRCode!=="undefined"){ try{ new QRCode(q,{text:src[0].u,width:96,height:96,colorDark:"#14232a",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.L}); }catch(err){ q.hidden=true; } } else q.hidden=true;
+  panel.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>select(b.dataset.go));
+  if(scroll) panel.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+
+/* ---------- zoom ---------- */
+function zoomTo(lon,lat,k){
+  if(!hasD3) return; const p=proj([lon,lat]);
+  const t=d3.zoomIdentity.translate(W/2-k*p[0],H/2-k*p[1]).scale(k);
+  svg.transition().duration(matchMedia("(prefers-reduced-motion: reduce)").matches?0:650).call(zoom.transform,t);
+}
+document.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{const [x,y,k]=b.dataset.zoom.split(",").map(Number); zoomTo(x,y,k);});
+document.getElementById("zin").onclick=()=>hasD3&&svg.transition().call(zoom.scaleBy,1.6);
+document.getElementById("zout").onclick=()=>hasD3&&svg.transition().call(zoom.scaleBy,1/1.6);
+document.getElementById("zreset").onclick=()=>hasD3&&svg.transition().call(zoom.transform,d3.zoomIdentity);
+
+/* ---------- verhaallijnen ---------- */
+const st=document.getElementById("stories");
+STORIES.forEach(s=>{
+  const b=document.createElement("button"); b.className="story"; b.setAttribute("aria-pressed","false"); b.id="story-"+s.id;
+  b.innerHTML=`<h3>${s.n}</h3><div class="chain">${s.ev.map((id,i)=>`<span style="--c:${tc(byId[id].th)}"><i></i>${byId[id].place.split(",")[0]}</span>${i<s.ev.length-1?"→":""}`).join(" ")}</div><p>${s.p}</p><span class="cta">Toon op de kaart ↑</span>`;
+  b.onclick=()=>{
+    story = story===s? null : s;
+    st.querySelectorAll(".story").forEach(x=>x.setAttribute("aria-pressed", story && x.id==="story-"+story.id ? "true":"false"));
+    if(story){ s.ev.forEach(id=>{ const th=byId[id].th; if(!active.has(th)){active.add(th); document.getElementById("chip-"+th).setAttribute("aria-pressed","true");} }); }
+    render();
+    if(story){ box.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); select(s.ev[0]); }
+  };
+  st.appendChild(b);
+});
+
+/* ---------- register ---------- */
+const reg=document.getElementById("reg");
+Object.entries(THEMES).forEach(([k,t])=>{
+  const col=document.createElement("div"); col.className="col"; col.style.setProperty("--c",tc(k));
+  col.innerHTML=`<h3><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" style="fill:${tc(k)}"/><g transform="translate(3,3)">${t.icon}</g></svg>${t.n}</h3><ul>${EV.filter(e=>e.th===k).map(e=>`<li><button data-sel="${e.id}">${e.name}<small>${e.place} · ${e.date}</small></button></li>`).join("")}</ul>`;
+  reg.appendChild(col);
+});
+reg.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{ const e=byId[b.dataset.sel]; if(!active.has(e.th)){active.add(e.th);document.getElementById("chip-"+e.th).setAttribute("aria-pressed","true");render();} select(e.id,true); });
+
+/* ---------- bronnen ---------- */
+document.getElementById("bronnen").innerHTML=Object.values(S).map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${s.t}</a></li>`).join("");
+
+/* ---------- start ---------- */
+if(!hasD3){ document.getElementById("maphint").textContent="De kaart kon niet laden. Gebruik de lijst hieronder."; }
+else if(!land){ document.getElementById("maphint").textContent="Landgrenzen niet geladen; stippen staan op hun coördinaten."; }
+if(hasD3){ size(); new ResizeObserver(()=>{ if(Math.abs(box.clientWidth-W)>2) size(); }).observe(box); }
+select("k4");
+})();
+</script>
+
+</body></html>
